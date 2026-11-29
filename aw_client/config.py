@@ -5,6 +5,7 @@ from typing import List, Optional, Tuple, Union
 import platformdirs
 import tomlkit
 from aw_core.config import load_config_toml
+from aw_core.paths import configured_root
 
 from .profile import DEFAULT_PROFILE, TESTING_PROFILE, profile_from_env
 
@@ -58,7 +59,7 @@ def _user_data_dir(appname: str) -> str:
 
 
 def _user_config_dir(appname: str) -> str:
-    return platformdirs.user_config_dir(appname)
+    return configured_root("config", appname) or platformdirs.user_config_dir(appname)
 
 
 def _user_cache_dir(appname: str) -> str:
@@ -113,6 +114,8 @@ def using_legacy_testing_root() -> bool:
        root: stay in legacy mode (old paths, old filenames).
     3. Else (fresh setup): create and use ``activitywatch-testing/``.
     """
+    if configured_root("data", _TESTING_APPNAME) and configured_root("config", _TESTING_APPNAME):
+        return False
     if _new_testing_root_exists():
         return False
     return _legacy_testing_artifacts_exist()
